@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 #
-# 各平台共用的函数：日志、dry-run、备份、写配置文件、包清单读取
-# 由 bootstrap.sh 引入，不要单独运行
+# Helpers shared by all platforms: logging, dry-run, backups, writing config files, package lists
+# Sourced by bootstrap.sh; do not run directly
 
-# 下面的变量由 bootstrap.sh 和 lib/ 下的平台文件使用，shellcheck 看不到动态引入的文件
+# The variables below are used by bootstrap.sh and the platform files under lib/,
+# which the linter cannot follow because they are sourced dynamically
 # shellcheck disable=SC2034
 DRY_RUN=false
 # shellcheck disable=SC2034
 AUTO_YES=false
 BACKUP_DIR="${HOME}/.bootstrap-backups/$(date +%Y%m%d_%H%M%S)"
 
-# 结果记录（用字符串而不是数组，兼容 macOS 自带的 bash 3.2）
+# Result tracking (plain strings rather than arrays, for macOS's bash 3.2)
 INSTALLED=""
 SKIPPED=""
 FAILED=""
@@ -22,7 +23,7 @@ YELLOW='\033[1;33m'
 BOLD='\033[1m'
 NC='\033[0m'
 
-# 以 sudo 运行；已经是 root 时直接运行
+# Run privileged commands through sudo, or directly when already root
 # shellcheck disable=SC2034
 SUDO=""
 # shellcheck disable=SC2034
@@ -43,12 +44,13 @@ mark_installed() { INSTALLED="${INSTALLED} $1"; }
 mark_skipped() { SKIPPED="${SKIPPED} $1"; }
 mark_failed() { FAILED="${FAILED} $1"; }
 
-# 读取包清单：忽略空行和 # 开头的注释
+# Read a package list, ignoring blank lines and lines starting with #
 read_package_list() {
     grep -v -E '^[[:space:]]*(#|$)' "$1"
 }
 
-# 包名对应的命令名，用来判断“已经装过”；没有对应命令的包返回空
+# Command name for a package, used to tell whether it is already installed;
+# packages without a command return an empty string
 cmd_for_pkg() {
     case "$1" in
         ripgrep) echo "rg" ;;
@@ -60,57 +62,58 @@ cmd_for_pkg() {
     esac
 }
 
-# 写入配置文件前备份：目标已存在且内容不同时，复制到 ~/.bootstrap-backups/日期时间/
+# Write a config file. If the target exists with different content, back it up to
+# ~/.bootstrap-backups/<timestamp>/ first
 install_config() {
     local src="$1" dest="$2" name
     name="$(basename "$dest")"
 
     if [[ ! -f "$src" ]]; then
-        log_error "找不到配置文件: ${src}"
+        log_error "Config file not found: ${src}"
         mark_failed "$name"
         return 1
     fi
 
     if [[ -e "$dest" ]] && cmp -s "$src" "$dest"; then
-        log_info "${dest} 已是最新，跳过"
+        log_info "${dest} is already up to date, skipping"
         mark_skipped "$name"
         return 0
     fi
 
     if [[ "$DRY_RUN" == "true" ]]; then
         if [[ -e "$dest" || -L "$dest" ]]; then
-            log_dry "备份 ${dest} -> ${BACKUP_DIR}/${name}"
+            log_dry "Back up ${dest} -> ${BACKUP_DIR}/${name}"
         fi
-        log_dry "写入 ${dest}（来自 ${src}）"
+        log_dry "Write ${dest} (from ${src})"
         return 0
     fi
 
     if [[ -e "$dest" || -L "$dest" ]]; then
         mkdir -p "$BACKUP_DIR"
         cp -pP "$dest" "${BACKUP_DIR}/${name}"
-        log_info "已备份 ${dest} -> ${BACKUP_DIR}/${name}"
-        # 旧版 bootstrap 会把它做成指向仓库的软链接，先删掉再写普通文件
+        log_info "Backed up ${dest} -> ${BACKUP_DIR}/${name}"
+        # Older versions of this script symlinked it into the repo; remove the link and write a regular file
         [[ -L "$dest" ]] && rm -f "$dest"
     fi
 
     cp "$src" "$dest"
-    log_info "已写入 ${dest}"
+    log_info "Wrote ${dest}"
     mark_installed "$name"
 }
 
-# 用指定的函数安装一个工具，并记录结果；dry-run 时只打印
-# 函数在 if 条件里运行，set -e 不生效，所以函数内部要自己用 && 或 || return 检查每一步
+# Install one tool with the given function and record the result; only print in dry-run mode.
+# The function runs inside an if, where set -e is off, so it must check each step itself with && or || return
 install_with() {
     local name="$1" fn="$2"
     if [[ "$DRY_RUN" == "true" ]]; then
-        log_dry "安装 ${name}（${fn}）"
+        log_dry "Install ${name} (${fn})"
         return 0
     fi
-    log_info "安装: ${name}"
+    log_info "Installing: ${name}"
     if "$fn"; then
         mark_installed "$name"
     else
-        log_error "安装失败: ${name}"
+        log_error "Install failed: ${name}"
         mark_failed "$name"
     fi
 }

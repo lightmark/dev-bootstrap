@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Debian 系（Ubuntu、Debian 等）：用 apt
-# 由 bootstrap.sh 引入，不要单独运行
+# Debian family (Ubuntu, Debian, ...): uses apt
+# Sourced by bootstrap.sh; do not run directly
 
 # shellcheck source=lib/linux-common.sh
 source "${ROOT_DIR}/lib/linux-common.sh"
@@ -14,7 +14,7 @@ pkg_install() {
     $SUDO apt-get update -qq && $SUDO apt-get install -y "$@"
 }
 
-# 官方文档的装法：添加 GitHub CLI 的 apt 源再安装
+# Official install method: add the GitHub CLI apt repo, then install
 install_gh_debian() {
     local out
     (type -p wget >/dev/null || ($SUDO apt-get update && $SUDO apt-get install -y wget)) \
@@ -32,7 +32,7 @@ platform_install_packages() {
     linux_install_packages "${ROOT_DIR}/packages/debian.txt"
 
     if command_exists gh; then
-        log_info "已安装，跳过: gh"
+        log_info "Already installed, skipping: gh"
         mark_skipped "gh"
     else
         install_with "gh" install_gh_debian
@@ -42,6 +42,6 @@ platform_install_packages() {
 }
 
 platform_next_steps() {
-    echo "  Tailscale 登录:  sudo tailscale up"
-    echo "  新装 codex 或 jj 后找不到命令：重新登录一次 shell，让 ~/.local/bin 进入 PATH"
+    echo "  Tailscale login:  sudo tailscale up"
+    echo "  If codex or jj is not found after install: log in to a new shell so ~/.local/bin is on PATH"
 }

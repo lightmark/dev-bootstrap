@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 #
-# macOS：用 Homebrew，包清单在 Brewfile
-# 由 bootstrap.sh 引入，不要单独运行
+# macOS: uses Homebrew; the package list is in Brewfile
+# Sourced by bootstrap.sh; do not run directly
 
-# 判断 Brewfile 里的包是否已安装（按命令是否存在）
+# Whether a Brewfile package is already installed (judged by whether its command exists)
 mac_pkg_installed() {
     local pkg="$1" cmd
-    # macOS 自带的 vim 没有 osc52 包，所以要求 Homebrew 版的 vim
+    # The vim bundled with macOS has no osc52 package, so only Homebrew's vim counts as installed
     if [[ "$pkg" == "vim" ]]; then
         [[ "$(command -v vim 2>/dev/null)" == "$(brew --prefix)/bin/vim" ]]
         return
@@ -19,23 +19,23 @@ install_tailscale_macos() {
     local choice="$TAILSCALE_MODE" reply
 
     if command_exists tailscale || [[ -d /Applications/Tailscale.app ]]; then
-        log_info "已安装，跳过: tailscale"
+        log_info "Already installed, skipping: tailscale"
         mark_skipped "tailscale"
         return 0
     fi
 
     if [[ -z "$choice" ]]; then
         if [[ "$DRY_RUN" == "true" || "$AUTO_YES" == "true" || ! -t 0 ]]; then
-            log_warn "Tailscale 未安装，且没有指定安装方式，先跳过。用 --tailscale cask|formula|skip 指定"
-            mark_skipped "tailscale(未选择)"
+            log_warn "Tailscale is not installed and no install method was given, skipping. Use --tailscale cask|formula|skip"
+            mark_skipped "tailscale(not chosen)"
             return 0
         fi
         echo
-        echo "Tailscale 有两种装法："
-        echo "  c) cask    图形应用（菜单栏图标，登录最方便）"
-        echo "  f) formula 命令行版（需要自己用 sudo 启动 tailscaled）"
-        echo "  s) skip    先不装"
-        read -r -p "请选择 [c/f/s]: " -n 1 reply
+        echo "Tailscale can be installed two ways:"
+        echo "  c) cask    GUI app (menu bar icon, easiest to log in)"
+        echo "  f) formula command-line version (you start tailscaled yourself with sudo)"
+        echo "  s) skip    do not install for now"
+        read -r -p "Choose [c/f/s]: " -n 1 reply
         echo
         case "$reply" in
             c|C) choice="cask" ;;
@@ -64,8 +64,8 @@ install_tailscale_macos() {
             fi
             ;;
         *)
-            log_info "跳过 Tailscale"
-            mark_skipped "tailscale(已选择跳过)"
+            log_info "Skipping Tailscale"
+            mark_skipped "tailscale(skipped by choice)"
             ;;
     esac
 }
@@ -74,19 +74,19 @@ platform_install_packages() {
     local filtered line kind pkg to_install=""
 
     if ! command_exists brew; then
-        log_error "未找到 Homebrew，请先按 https://brew.sh 安装后再运行"
+        log_error "Homebrew not found. Install it from https://brew.sh and run again"
         mark_failed "homebrew"
         return 1
     fi
 
-    # 从 Brewfile 里挑出还没装的条目，写到临时文件再交给 brew bundle
+    # Pick the entries not yet installed out of the Brewfile into a temp file, then hand it to brew bundle
     filtered="$(mktemp)"
     while IFS= read -r line; do
         if [[ "$line" =~ ^(brew|cask)[[:space:]]+\"([^\"]+)\" ]]; then
             kind="${BASH_REMATCH[1]}"
             pkg="${BASH_REMATCH[2]}"
             if mac_pkg_installed "$pkg"; then
-                log_info "已安装，跳过: ${pkg}"
+                log_info "Already installed, skipping: ${pkg}"
                 mark_skipped "$pkg"
             else
                 echo "${kind} \"${pkg}\"" >>"$filtered"
@@ -96,9 +96,9 @@ platform_install_packages() {
     done <"${ROOT_DIR}/Brewfile"
 
     if [[ -z "$to_install" ]]; then
-        log_info "Brewfile 里的包都已安装"
+        log_info "Everything in the Brewfile is already installed"
     elif [[ "$DRY_RUN" == "true" ]]; then
-        log_dry "brew bundle --no-upgrade，将安装:${to_install}"
+        log_dry "brew bundle --no-upgrade, will install:${to_install}"
     elif brew bundle --no-upgrade --file="$filtered"; then
         for pkg in $to_install; do mark_installed "$pkg"; done
     else
@@ -110,5 +110,5 @@ platform_install_packages() {
 }
 
 platform_next_steps() {
-    echo "  Tailscale 登录:  打开 Tailscale 应用并登录（formula 版: sudo brew services start tailscale && sudo tailscale up）"
+    echo "  Tailscale login:  open the Tailscale app and sign in (formula: sudo brew services start tailscale && sudo tailscale up)"
 }

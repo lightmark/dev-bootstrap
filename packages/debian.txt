@@ -1,5 +1,5 @@
-# Debian 系（Ubuntu、Debian 等）的 apt 包，一行一个
-# gh、tailscale、codex、jj 不在这里：它们有各自的官方装法，见 lib/debian.sh 和 lib/linux-common.sh
+# apt packages for the Debian family (Ubuntu, Debian, ...), one per line
+# gh, tailscale, codex and jj are not listed: each has its own official install method, see lib/debian.sh and lib/linux-common.sh
 git
 tmux
 ripgrep

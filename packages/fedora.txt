@@ -1,6 +1,6 @@
-# Fedora 的 dnf 包，一行一个
-# tailscale、codex、jj 不在这里：它们有各自的官方装法，见 lib/linux-common.sh
-# vim 在 Fedora 里叫 vim-enhanced；gcc、gcc-c++、make 相当于 Ubuntu 的 build-essential
+# dnf packages for Fedora, one per line
+# tailscale, codex and jj are not listed: each has its own official install method, see lib/linux-common.sh
+# vim is called vim-enhanced on Fedora; gcc, gcc-c++ and make are the equivalent of build-essential on Ubuntu
 git
 gh
 tmux

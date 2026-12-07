@@ -1,5 +1,5 @@
-# macOS 包列表，由 bootstrap.sh 通过 brew bundle 安装（已存在的命令会被跳过）
-# tailscale 不在这里：安装时让你选图形应用（cask）还是命令行（formula），见 README
+# macOS package list, installed by bootstrap.sh via brew bundle (commands that already exist are skipped)
+# tailscale is not listed here: the installer asks whether you want the GUI app (cask) or the CLI (formula), see README
 
 brew "git"
 brew "gh"

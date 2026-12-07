@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Fedora：用 dnf
-# 由 bootstrap.sh 引入，不要单独运行
+# Fedora: uses dnf
+# Sourced by bootstrap.sh; do not run directly
 
 # shellcheck source=lib/linux-common.sh
 source "${ROOT_DIR}/lib/linux-common.sh"
@@ -14,13 +14,13 @@ pkg_install() {
     $SUDO dnf install -y "$@"
 }
 
-# gh 在 Fedora 的官方仓库里，已写在 packages/fedora.txt
+# gh is in Fedora's own repos and is listed in packages/fedora.txt
 platform_install_packages() {
     linux_install_packages "${ROOT_DIR}/packages/fedora.txt"
     linux_install_extras
 }
 
 platform_next_steps() {
-    echo "  Tailscale 登录:  sudo tailscale up"
-    echo "  新装 codex 或 jj 后找不到命令：重新登录一次 shell，让 ~/.local/bin 进入 PATH"
+    echo "  Tailscale login:  sudo tailscale up"
+    echo "  If codex or jj is not found after install: log in to a new shell so ~/.local/bin is on PATH"
 }

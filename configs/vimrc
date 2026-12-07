@@ -1,43 +1,43 @@
-" 载入 Vim 自带的默认设置：syntax、filetype 缩进、incsearch、wildmenu、ruler、showcmd、scrolloff 等
+" Load Vim's bundled defaults: syntax, filetype indent, incsearch, wildmenu, ruler, showcmd, scrolloff, etc.
 source $VIMRUNTIME/defaults.vim
 
-" 显示行号
+" Show line numbers
 set number
 
-" 高亮光标所在行
+" Highlight the cursor line
 set cursorline
 
-" 始终显示状态栏
+" Always show the status line
 set laststatus=2
 
-" 命令行补全：先补最长公共前缀，再轮流列出
+" Command-line completion: complete the longest common prefix first, then cycle through matches
 set wildmode=longest:full,full
 
-" 高亮所有搜索结果
+" Highlight all search matches
 set hlsearch
 
-" 搜索忽略大小写，但输入含大写时区分
+" Ignore case when searching, unless the pattern contains an uppercase letter
 set ignorecase
 set smartcase
 
-" 缩进使用空格，宽度 2
+" Indent with spaces, width 2
 set expandtab
 set shiftwidth=2
 set softtabstop=2
 set tabstop=4
 
-" 切换缓冲区时不强制保存；文件被外部修改时自动重新读取
+" Allow switching buffers without saving; reread files changed outside Vim
 set hidden
 set autoread
 
-" 不使用 swap 文件，改用备份和持久撤销
+" No swap files; use backups and persistent undo instead
 set noswapfile
 set backup
 set backupdir=~/.vim/backup//
 set undofile
 set undodir=~/.vim/undo//
 
-" 首次运行时创建备份和撤销目录
+" Create the backup and undo directories on first run
 if !isdirectory($HOME . "/.vim/backup")
   call mkdir($HOME . "/.vim/backup", "p")
 endif
@@ -45,71 +45,71 @@ if !isdirectory($HOME . "/.vim/undo")
   call mkdir($HOME . "/.vim/undo", "p")
 endif
 
-" 真彩色，深色背景
+" True color, dark background
 set background=dark
 if has('termguicolors')
   set termguicolors
 endif
 
-" 配色方案不存在时静默回退
+" Fall back silently if the colorscheme does not exist
 silent! colorscheme desert
 
-" 新窗口在下方和右侧打开
+" Open new splits below and to the right
 set splitbelow
 set splitright
 
-" 轻量状态栏：文件名、标志位、行列、百分比
+" Lightweight status line: file name, flags, line and column, percentage
 set statusline=%f\ %h%m%r%=%-14.(%l,%c%V%)\ %P
 
-" 关闭 modeline，避免打开不可信文件时执行其中的设置
+" Disable modelines so opening an untrusted file cannot change settings
 set nomodeline
 set modelines=0
 
-" 启用鼠标
+" Enable the mouse
 set mouse=a
 
-" 令 leader 键为逗号
+" Use comma as the leader key
 let mapleader = ","
 
-" ,w 保存；,q 退出；,x 保存并退出
+" ,w save; ,q quit; ,x save and quit
 nnoremap <leader>w :w<CR>
 nnoremap <leader>q :q<CR>
 nnoremap <leader>x :x<CR>
 
-" ,ev 在竖分窗口里编辑 vimrc；,sv 重新加载
+" ,ev edit the vimrc in a vertical split; ,sv reload it
 nnoremap <leader>ev :vsplit $MYVIMRC<CR>
 nnoremap <leader>sv :source $MYVIMRC<CR>
 
-" ,/ 清除搜索高亮
+" ,/ clear search highlighting
 nnoremap <silent> <leader>/ :nohlsearch<CR>
 
-" 长行折行时按屏幕行上下移动
+" Move by screen line when long lines wrap
 nnoremap j gj
 nnoremap k gk
 
-" Ctrl-h/j/k/l 在 vim 窗口间切换（只在 vim 内生效，不影响 tmux）
+" Ctrl-h/j/k/l switch between Vim windows (only inside Vim, does not affect tmux)
 nnoremap <C-h> <C-w>h
 nnoremap <C-j> <C-w>j
 nnoremap <C-k> <C-w>k
 nnoremap <C-l> <C-w>l
 
-" ,b 列出并选择缓冲区；,n 和 ,p 下一个和上一个；,k 关闭当前缓冲区
+" ,b list and pick a buffer; ,n and ,p next and previous; ,k close the current buffer
 nnoremap <leader>b :ls<CR>:b<Space>
 nnoremap <leader>n :bnext<CR>
 nnoremap <leader>p :bprev<CR>
 nnoremap <leader>k :b#<bar>bd#<CR>
 
-" netrw 文件浏览器：去掉横幅、树形显示、在右侧窗口打开、占宽 25%
+" netrw file browser: no banner, tree view, open in the previous window, 25% width
 let g:netrw_banner = 0
 let g:netrw_liststyle = 3
 let g:netrw_browse_split = 4
 let g:netrw_altv = 1
 let g:netrw_winsize = 25
 
-" ,t 打开文件浏览器
+" ,t open the file browser
 nnoremap <leader>t :Vexplore<CR>
 
-" 按文件类型调整缩进
+" Per-filetype indentation
 augroup FileTypeSettings
   autocmd!
   autocmd FileType python setlocal ts=4 sts=4 sw=4 et
@@ -118,52 +118,52 @@ augroup FileTypeSettings
   autocmd FileType markdown setlocal wrap linebreak
 augroup END
 
-" 清除行尾空白，并保持光标位置
+" Strip trailing whitespace while keeping the cursor position
 function! StripTrailingWhitespace()
   let l:save = winsaveview()
   keeppatterns %s/\s\+$//e
   call winrestview(l:save)
 endfunction
 
-" ,W 执行上面的清理
+" ,W run the cleanup above
 nnoremap <leader>W :call StripTrailingWhitespace()<CR>
 
-" 有 ripgrep 时用它做 :grep
+" Use ripgrep for :grep when available
 if executable('rg')
   set grepprg=rg\ --vimgrep\ --smart-case
   set grepformat=%f:%l:%c:%m
 endif
 
-" ,g 搜索光标下的单词并打开结果列表
+" ,g search for the word under the cursor and open the results list
 nnoremap <leader>g :grep! <C-R><C-W><CR>:copen<CR>
 
-" Vim 自带的可选包，用 silent! 包住，旧版本里不存在时静默跳过
-" comment：gc 和 gcc 切换注释
+" Optional packages bundled with Vim, wrapped in silent! so older versions skip them quietly
+" comment: gc and gcc toggle comments
 silent! packadd! comment
 
-" hlyank：复制时短暂高亮被复制的区域
+" hlyank: briefly highlight the yanked region
 silent! packadd! hlyank
 
-" nohlsearch：移动光标后自动取消搜索高亮
+" nohlsearch: clear search highlighting automatically when the cursor moves
 silent! packadd! nohlsearch
 
-" editorconfig：读取项目里的 .editorconfig
+" editorconfig: read the project's .editorconfig
 silent! packadd! editorconfig
 
-" matchit：让 % 在 if/else/end 等成对关键字间跳转
+" matchit: make % jump between paired keywords such as if/else/end
 silent! packadd! matchit
 
-" osc52：通过终端把复制内容传到本地剪贴板（vim 9.1.1984+，SSH 下可用）
+" osc52: send yanked text to the local clipboard through the terminal (Vim 9.1.1984+, works over SSH)
 if has('patch-9.1.1984')
-  " tmux 会干扰自动探测，所以直接声明终端支持
+  " tmux interferes with automatic detection, so declare that the terminal supports it
   let g:osc52_force_avail = 1
 
-  " Ghostty 读取剪贴板默认要弹窗确认，所以只注册复制方向
+  " Ghostty asks for confirmation before reading the clipboard by default, so register only the copy direction
   let g:osc52_disable_paste = 1
 
   packadd! osc52
   autocmd VimEnter * ++once set clipmethod+=osc52
 
-  " 让 y 复制进系统剪贴板，经 osc52 传出
+  " Make y copy to the system clipboard, which goes out through osc52
   silent! set clipboard^=unnamedplus
 endif
