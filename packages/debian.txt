@@ -1,0 +1,12 @@
+# Debian 系（Ubuntu、Debian 等）的 apt 包，一行一个
+# gh、tailscale、codex、jj 不在这里：它们有各自的官方装法，见 lib/debian.sh 和 lib/linux-common.sh
+git
+tmux
+ripgrep
+jq
+mosh
+vim
+shellcheck
+build-essential
+curl
+ca-certificates
